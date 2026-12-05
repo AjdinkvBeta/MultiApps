@@ -78,3 +78,7 @@ Vælg filer – siden viser kun de handlinger, der passer til dem: konvertér (b
 - **Lær at spille:** Noderne findes med Spotifys [Basic Pitch](https://github.com/spotify/basic-pitch) (Apache-2.0). Vises som faldende noder på et klaver eller som rullende tabs til guitar (6/12 strenge), ukulele og bas i valgfri stemning. Afspil i 50–100 % uden at tonen ændres, hør noderne spillet med, spol ved at trække, gem tabs som tekst og visningen som video.
 - **Stemmeapparat:** Guitar, 12-strenget, ukulele og bas med stemninger (Drop D, DADGAD, Open G …). Tryk på en streng for at høre tonen (plukket streng), eller stem med mikrofonen.
 - **Test:** `Deling – test` med `only=musik`.
+
+## Del én app
+
+Hold fingeren på en app på forsiden → **Del link** eller **Kopiér link**. Linket ender på `?solo=1`: hos modtageren er tilbage-pilen væk, og forsiden og de andre apps sender videre til den delte app (også når den lægges på hjemmeskærmen). `?solo=0` slår det fra igen på en enhed. Styres af `persist.js`, som alle apps har med.

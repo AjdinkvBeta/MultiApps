@@ -20,6 +20,18 @@
   a.app b { display: block; font-size: 1.05rem; }
   a.app span { color: var(--muted); font-size: .92rem; }
   a.app i { color: var(--accent); font-style: normal; font-size: 1.3rem; }
+  a.app { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: background .15s; }
+  a.app.hold { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  /* Del én app: ark nederst */
+  #share { position: fixed; inset: 0; background: #0007; z-index: 50; display: flex; align-items: flex-end; }
+  #share[hidden] { display: none; }
+  #share .sheet { width: 100%; max-width: 640px; margin: 0 auto; background: var(--bg); border-radius: 16px 16px 0 0; padding: 18px 16px calc(14px + env(safe-area-inset-bottom)); }
+  #share .hd { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  #share .hd img { width: 40px; height: 40px; border-radius: 9px; }
+  #share .hd b { display: block; }
+  #share .hd span { color: var(--muted); font-size: .85rem; }
+  #share button { display: block; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--accent); font: inherit; font-weight: 600; text-align: left; padding: 15px 0; cursor: pointer; }
+  #share button.x { color: var(--muted); border-bottom: 0; }
 </style>
 <script>["gesturestart","gesturechange","gestureend"].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault();},{passive:false});});</script>
 </head>
@@ -36,6 +48,37 @@
   <a class="app" href="kursvagt/"><img src="kursvagt/icon.svg" alt=""><div><b>Kursvagt</b><span>Aktie- og kryptoanalyse, skat og handelssimulator</span></div><i>›</i></a>
   <p class="sub" id="store" style="margin-top:24px;font-size:.88rem"></p>
 </main>
+<div id="share" hidden><div class="sheet" role="dialog" aria-label="Del app">
+  <div class="hd"><img id="shImg" alt=""><div><b id="shName"></b><span>Kun denne app – resten kan ikke åbnes</span></div></div>
+  <button id="shSend">Del link</button><button id="shCopy">Kopiér link</button><button class="x" id="shX">Annuller</button>
+</div></div>
+<script>
+// Hold fingeren på en app for at dele den alene (link med ?solo=1)
+(function(){
+  var box = document.getElementById('share'), cur = null, t = 0, x0 = 0, y0 = 0, fired = false;
+  function urlOf(a){ return new URL(a.getAttribute('href'), location.href).href + '?solo=1'; }
+  function open(a){
+    cur = a; fired = true; a.classList.remove('hold');
+    document.getElementById('shName').textContent = a.querySelector('b').textContent;
+    document.getElementById('shImg').src = a.querySelector('img').src;
+    document.getElementById('shSend').hidden = !navigator.share;
+    box.hidden = false; if (navigator.vibrate) navigator.vibrate(12);
+  }
+  document.querySelectorAll('a.app').forEach(function(a){
+    a.addEventListener('touchstart', function(e){ fired = false; var p = e.touches[0]; x0 = p.clientX; y0 = p.clientY; a.classList.add('hold'); clearTimeout(t); t = setTimeout(function(){ open(a); }, 550); }, {passive: true});
+    a.addEventListener('touchmove', function(e){ var p = e.touches[0]; if (Math.abs(p.clientX - x0) + Math.abs(p.clientY - y0) > 12) { clearTimeout(t); a.classList.remove('hold'); } }, {passive: true});
+    ['touchend', 'touchcancel'].forEach(function(ev){ a.addEventListener(ev, function(){ clearTimeout(t); a.classList.remove('hold'); }); });
+    a.addEventListener('click', function(e){ if (fired) { e.preventDefault(); fired = false; } });
+    a.addEventListener('contextmenu', function(e){ e.preventDefault(); open(a); });
+  });
+  function close(){ box.hidden = true; cur = null; setTimeout(function(){ fired = false; }, 50); }
+  document.getElementById('shX').onclick = close;
+  box.addEventListener('click', function(e){ if (e.target === box) close(); });
+  document.getElementById('shSend').onclick = function(){ var a = cur; navigator.share({title: a.querySelector('b').textContent, url: urlOf(a)}).then(close, function(){}); };
+  document.getElementById('shCopy').onclick = function(){ var u = urlOf(cur), b = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ b.textContent = 'Kopieret ✓'; setTimeout(function(){ b.textContent = 'Kopiér link'; close(); }, 900); }, function(){ prompt('Kopiér linket', u); }); };
+})();
+</script>
 <script>
 (function(){
   function fmt(n){ return n > 1e9 ? (n/1e9).toFixed(1).replace('.', ',') + ' GB' : Math.max(0.1, n/1e6).toFixed(1).replace('.', ',') + ' MB'; }
